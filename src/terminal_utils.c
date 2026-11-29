@@ -4,27 +4,178 @@
 #include <string.h>
 #include <stdarg.h>
 
-void vFillRect(int iX, int iY, int iWidth, int iHeight, const char *pszColor){
+STRUCT_RECT_LIST gstRectList;
+
+int iDrawCentered(int iType, const char *pszText, int iLine){
+  PSTRUCT_RECT pstRect;
+  int iSpaces; 
+  int iLen;
+  int ii;
+  
+  if((pstRect = pstGetRect(iType)) == NULL) return 1;
+
+  int iWidth = pstRect->iWidth - 2;
+
+  if(iLine > pstRect->iHeight || iLine <= 0)  return 1;
+  if(strlen(pszText) > iWidth) return 1;
+
+  vGotoXY(pstRect -> iX + iLine, pstRect -> iY + 1);
+  printf("%s%d%s",ANSI_PREFIX_INIT, pstRect->iBGColor, ANSI_LINE_END);
+  printf("%s%d%s",ANSI_PREFIX_INIT, pstRect->iTColor, ANSI_LINE_END);
+
+
+  iLen = (int)strlen(pszText);
+  iSpaces = (iWidth - iLen) / 2;
+  if(iSpaces < 0) iSpaces = 0;
+
+  for(ii = 0; ii < iSpaces; ii++) putchar(' ');     
+    printf("%s", pszText);
+   
+  printf(ANSI_RESET);
+  return 0;
+}
+
+int iDrawLine(int iType, const char *pszText, int iLine){
+  PSTRUCT_RECT pstRect;
+
+  if((pstRect = pstGetRect(iType)) == NULL) return 1;
+  if(iLine > pstRect->iHeight || iLine <= 0)  return 1;
+  if(strlen(pszText) > pstRect->iWidth) return 1;
+
+  vGotoXY(pstRect -> iX + iLine, pstRect -> iY + 1);
+  printf("%s%d%s",ANSI_PREFIX_INIT, pstRect->iBGColor, ANSI_LINE_END);
+  printf("%s%d%s",ANSI_PREFIX_INIT, pstRect->iTColor, ANSI_LINE_END);
+  
+  printf("%s", pszText);
+
+  printf(ANSI_RESET);
+  return 0;
+}
+
+void vFreeRectList(){
+  PSTRUCT_RECT pstWorkRect = gstRectList.pstFirst;
+
+  while(pstWorkRect != NULL){
+    PSTRUCT_RECT pstLast = pstWorkRect->pstNext;
+    free(pstWorkRect);
+    pstWorkRect = pstLast;
+  }
+  vInitRectList();
+}
+
+void vFreeRect(PSTRUCT_RECT pstRect){
+  if(pstRect)
+    free(pstRect);
+}
+
+void vInitRectList(){
+  gstRectList.pstFirst = gstRectList.pstLast = NULL;
+}
+
+int iCreateRect(
+  int iType,
+  int iX,
+  int iY,
+  int iWidth,
+  int iHeight,
+  int iBGColor,
+  int iTColor
+){
+  PSTRUCT_RECT pstNew = malloc(sizeof(STRUCT_RECT));
+  if(pstNew == NULL) return -1;
+
+  pstNew-> iType    = iType;
+  pstNew-> iX       = iX;
+  pstNew-> iY       = iY;
+  pstNew-> iWidth   = iWidth;
+  pstNew-> iHeight  = iHeight;
+  pstNew-> iBGColor = iBGColor;
+  pstNew-> iTColor  = iTColor;
+  pstNew-> pstNext  = NULL;
+  
+  if(gstRectList.pstFirst == NULL) 
+    gstRectList.pstFirst = gstRectList.pstLast = pstNew;
+  else{
+    gstRectList.pstLast->pstNext = pstNew;
+    gstRectList.pstLast = pstNew;
+  }
+
+  return 0;
+}
+
+PSTRUCT_RECT pstGetRect(int iType){
+  PSTRUCT_RECT pstWork = gstRectList.pstFirst;
+  if(pstWork == NULL) return NULL;
+
+  for(; pstWork != NULL ; pstWork = pstWork->pstNext){
+    if(pstWork->iType == iType) return pstWork;
+  }
+  return NULL;
+}
+
+int iGetBGColor(int iType){
+  return pstGetRect(iType) != NULL ? pstGetRect(iType)->iBGColor : NO_COLOR;
+}
+
+int iGetTColor(int iType){
+  return pstGetRect(iType) != NULL ? pstGetRect(iType)->iTColor : NO_COLOR;
+}
+
+//void vFillRect(int iX, int iY, int iWidth, int iHeight, const char *pszColor){
+void vFillRect(int iType){
   int iRow, iCol;
+  int iX;
+  int iY;
+  int iWidth;
+  int iHeight;
+  char szColor[8];
+
+  PSTRUCT_RECT pstRect;
+
+  if((pstRect = pstGetRect(iType)) == NULL) return;
+
+  iX = pstRect->iX;
+  iY = pstRect->iY;
+  iWidth = pstRect->iWidth;
+  iHeight = pstRect->iHeight;
+  
+  sprintf(szColor, "%d", pstRect->iBGColor);
 
   if(iX < 1) iX = 1;
   if(iY < 1) iY = 1;
-  if(iWidth < 1) iWidth = 1;
   if(iHeight < 1) iHeight = 1;
 
-  if(pszColor == NULL) return;
-  if(!bIsBGColor(pszColor)) return;
+  if(iWidth >= 3) iWidth -= 2;
+  else
+    return;
 
-  vPrintColor(pszColor);
-  for(iRow = 0; iRow < iHeight; iRow++)
-    for(iCol = 0; iCol < iWidth; iCol++){
+  if(!bIsBGColor(szColor)) return;
+
+  vPrintColor(szColor);
+  for(iRow = iX; iRow <= iHeight; iRow++)
+    for(iCol = iY; iCol <= iWidth; iCol++){
       vGotoXY(iX + iRow, iY + iCol);
       printf("%c", ' ');
     }
   printf(ANSI_RESET);
 }
 
-void vDrawBox(int iX, int iY, int iWidth, int iHeight){
+void vDrawBox(int iType){
+  int iX;
+  int iY;
+  int iWidth;
+  int iHeight;
+
+  PSTRUCT_RECT pstRect;
+
+  if((pstRect = pstGetRect(iType)) == NULL) return;
+
+  iX = pstRect->iX;
+  iY = pstRect->iY;
+  iWidth = pstRect->iWidth;
+  iHeight = pstRect->iHeight;
+  
+
   vGotoXY(iX, iY);
   printf(BOX_TOP_LEFT);
 
@@ -73,21 +224,6 @@ void vUpdateHP(int iHP, int iMaxHP, int iX, int iY){
 void vUpdateStatus(const char *pszStatus){
   printf(CUR_CLEAR_LINE_FINAL);
   printf("STATUS: %s", pszStatus);
-}
-
-void vDrawInterface(void){
-  vPrintSeparator('=', 32);
-  vPrintCentered("RPG STATUS", 32, BGCOLOR_WHITE, TCOLOR_BLACK, ITALIC_TEXT);
-  vPrintSeparator('=', 32);
-  vPrintLine("", 1);
-
-
-  printf("%-12s %9s\n", "Nome:", "Guerreiro");
-  printf("%-12s %9d\n", "Nivel:", 5);
-  printf("%-12s %9d\n", "Ataque:", 25);
-  printf("%-12s %9d\n", "Defesa:", 12);
-  
-  vPrintLine("", 1);
 }
 
 void vShowCursor(int bShow){

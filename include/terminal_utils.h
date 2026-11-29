@@ -1,6 +1,22 @@
 #ifndef TERMINAL_UTILS_H
   #define TERMINAL_UTILS_H
 
+  typedef struct STRUCT_RECT{
+    int iType;
+    int iX;
+    int iY;
+    int iWidth;
+    int iHeight;
+    int iBGColor;
+    int iTColor;
+    struct STRUCT_RECT *pstNext;
+  }STRUCT_RECT, *PSTRUCT_RECT;
+
+  typedef struct STRUCT_RECT_LIST{
+    PSTRUCT_RECT pstFirst;
+    PSTRUCT_RECT pstLast;
+  }STRUCT_RECT_LIST, *PSTRUCT_RECT_LIST;
+
   #define ANSI_RESET  "\033[0m"
   #define ANSI_END   ((const char *)0)
 
@@ -21,6 +37,8 @@
   #define  BGCOLOR_MAGENTA "45"
   #define  BGCOLOR_CIAN    "46"
   #define  BGCOLOR_WHITE   "47"
+
+  #define NO_COLOR 0
 
   #define ANSI_PREFIX_INIT ((const char *)"\033[")
   #define ANSI_LINE_END "m"
@@ -50,6 +68,8 @@
   #define BOX_BOTTOM_LEFT  "╰"
   #define BOX_BOTTOM_RIGHT "╯"
 
+  #define RECT_TYPE_TITLE 1
+
   #define TITLE_BOX_INITX 1 
   #define FIRST_COL 1
   #define STATUS_BOX_INITX TITLE_BOX_INITX + 3
@@ -74,16 +94,39 @@
   void vPrintBar      (int iValue, int iMax, int iWidth, const char *pszColor);
   void vPrintColor    (const char *pszColor);
 
-  void vDrawInterface(void);
   void vUpdateHP     (int iHP, int iMaxHP, int iX, int iY);
   void vUpdateStatus (const char *pszStatus);
 
-  void vDrawHLine(int iX, int iY, int iWidth);
-  void vDrawVLine(int iX, int iY, int iHeight); 
-  void vDrawBox  (int iX, int iY, int iWidth, int iHeight);
-  void vFillRect (int iX, int iY, int iWidth, int iHeight, const char *pszColor);
+  void vDrawHLine   (int iX, int iY, int iWidth);
+  void vDrawVLine   (int iX, int iY, int iHeight); 
+  void vDrawBox     (int iType);
+  void vFillRect    (int iType);
+  void vInitRectList();
   
   int bIsTColor (const char *pszColor);
   int bIsBGColor(const char *pszColor);
+
+  int iGetTColor (int iType);
+  int iGetBGColor(int iType);
+
+  PSTRUCT_RECT pstGetRect(int iType);
+  int iCreateRect(
+    int iType,
+    int iX,
+    int iY,
+    int iWidth,
+    int iHeight,
+    int iBGColor,
+    int iTColor
+  );
+
+  int iDrawLine    (int iType, const char *pszText, int iLine);
+  int iDrawCentered(int iType, const char *pszText, int iLine);
+
+  /*
+  vinitRectList
+  iCreateRect
+  ajustarr draw e fill aprtir de itype
+  */
 
 #endif
