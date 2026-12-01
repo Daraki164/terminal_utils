@@ -20,25 +20,45 @@
   #define ANSI_RESET  "\033[0m"
   #define ANSI_END   ((const char *)0)
 
-  #define  TCOLOR_BLACK   "30"
-  #define  TCOLOR_RED     "31"
-  #define  TCOLOR_GREEN   "32"
-  #define  TCOLOR_YELLOW  "33"
-  #define  TCOLOR_BLUE    "34"
-  #define  TCOLOR_MAGENTA "35"
-  #define  TCOLOR_CIAN    "36"
-  #define  TCOLOR_WHITE   "37"
+  #define COLOR_FG_BLACK   30
+  #define COLOR_FG_RED     31
+  #define COLOR_FG_GREEN   32
+  #define COLOR_FG_YELLOW  33
+  #define COLOR_FG_BLUE    34
+  #define COLOR_FG_MAGENTA 35
+  #define COLOR_FG_CYAN    36
+  #define COLOR_FG_WHITE   37
 
-  #define  BGCOLOR_BLACK   "40"
-  #define  BGCOLOR_RED     "41"
-  #define  BGCOLOR_GREEN   "42"
-  #define  BGCOLOR_YELLOW  "43"
-  #define  BGCOLOR_BLUE    "44"
-  #define  BGCOLOR_MAGENTA "45"
-  #define  BGCOLOR_CIAN    "46"
-  #define  BGCOLOR_WHITE   "47"
-
+  #define COLOR_BG_BLACK   40
+  #define COLOR_BG_RED     41
+  #define COLOR_BG_GREEN   42
+  #define COLOR_BG_YELLOW  43
+  #define COLOR_BG_BLUE    44
+  #define COLOR_BG_MAGENTA 45
+  #define COLOR_BG_CYAN    46
+  #define COLOR_BG_WHITE   47
   #define NO_COLOR 0
+
+  #define ANSI_STRINGIFY(x) #x
+  #define ANSI_EXPAND(x) ANSI_STRINGIFY(x)
+
+  #define TCOLOR_BLACK    ((const char *)ANSI_EXPAND(COLOR_FG_BLACK))
+  #define TCOLOR_RED      ((const char *)ANSI_EXPAND(COLOR_FG_RED))
+  #define TCOLOR_GREEN    ((const char *)ANSI_EXPAND(COLOR_FG_GREEN))
+  #define TCOLOR_YELLOW   ((const char *)ANSI_EXPAND(COLOR_FG_YELLOW))
+  #define TCOLOR_BLUE     ((const char *)ANSI_EXPAND(COLOR_FG_BLUE))
+  #define TCOLOR_MAGENTA  ((const char *)ANSI_EXPAND(COLOR_FG_MAGENTA))
+  #define TCOLOR_CIAN     ((const char *)ANSI_EXPAND(COLOR_FG_CYAN))
+  #define TCOLOR_WHITE    ((const char *)ANSI_EXPAND(COLOR_FG_WHITE))
+
+  #define BGCOLOR_BLACK   ((const char *)ANSI_EXPAND(COLOR_BG_BLACK))
+  #define BGCOLOR_RED     ((const char *)ANSI_EXPAND(COLOR_BG_RED))
+  #define BGCOLOR_GREEN   ((const char *)ANSI_EXPAND(COLOR_BG_GREEN))
+  #define BGCOLOR_YELLOW  ((const char *)ANSI_EXPAND(COLOR_BG_YELLOW))
+  #define BGCOLOR_BLUE    ((const char *)ANSI_EXPAND(COLOR_BG_BLUE))
+  #define BGCOLOR_MAGENTA ((const char *)ANSI_EXPAND(COLOR_BG_MAGENTA))
+  #define BGCOLOR_CIAN    ((const char *)ANSI_EXPAND(COLOR_BG_CYAN))
+  #define BGCOLOR_WHITE   ((const char *)ANSI_EXPAND(COLOR_BG_WHITE))
 
   #define ANSI_PREFIX_INIT ((const char *)"\033[")
   #define ANSI_LINE_END "m"
@@ -68,16 +88,6 @@
   #define BOX_BOTTOM_LEFT  "╰"
   #define BOX_BOTTOM_RIGHT "╯"
 
-  #define RECT_TYPE_TITLE 1
-
-  #define TITLE_BOX_INITX 1 
-  #define FIRST_COL 1
-  #define STATUS_BOX_INITX TITLE_BOX_INITX + 3
-  #define HP_BOX_INITX STATUS_BOX_INITX
-  #define HP_BOX_COL FIRST_COL + 26
-
-  
-
   void vGotoXY       (int iX, int iY);
   void vClearScreen  (void);
   void vClearLine    (void);
@@ -94,14 +104,14 @@
   void vPrintBar      (int iValue, int iMax, int iWidth, const char *pszColor);
   void vPrintColor    (const char *pszColor);
 
-  void vUpdateHP     (int iHP, int iMaxHP, int iX, int iY);
-  void vUpdateStatus (const char *pszStatus);
-
   void vDrawHLine   (int iX, int iY, int iWidth);
   void vDrawVLine   (int iX, int iY, int iHeight); 
   void vDrawBox     (int iType);
   void vFillRect    (int iType);
+  void vFillArea    (int iX, int iY, int iWidth, int iHeight, int iBGColor);
   void vInitRectList();
+  void vSetColor    (int iColor);
+  void vFreeRectList();
   
   int bIsTColor (const char *pszColor);
   int bIsBGColor(const char *pszColor);
@@ -120,8 +130,8 @@
     int iTColor
   );
 
-  int iDrawLine    (int iType, const char *pszText, int iLine);
-  int iDrawCentered(int iType, const char *pszText, int iLine);
+  int iDrawLine     (int iType, const char *pszText, int iLine);
+  int iDrawCentered (int iType, const char *pszText, int iLine);
 
   /*
   vinitRectList
